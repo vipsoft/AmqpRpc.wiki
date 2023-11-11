@@ -2,8 +2,33 @@
 
 Just as I extracted the RpcClient and RpcServer classes from the tutorial code, here's the refactored Fibonacci client/server.
 
-Some commentary:
-* TBD
+## Non-RPC
+For comparison, here's a traditional non-RPC approach.
+
+```php
+<?php
+
+class Fibonacci
+{
+    public function fib($n)
+    {
+        if ($n == 0)
+            return 0;
+    
+        if ($n == 1)
+            return 1;
+    
+        return $this->fib($n - 1) + $this->fib($n - 2);
+    }
+}
+
+$n = isset($argv[1]) ? $argv[1] : 30;
+
+$fibonacci = new Fibonacci();
+$result = $fibonacci->fib($n);
+
+echo "fibonacci($n) = $result\n";
+```
 
 ## Client
 ```php
@@ -14,59 +39,102 @@ require_once __DIR__ . '/vendor/autoload.php';
 
 use VIPSoft\Amqp\RpcClient;
 
-$connection = new \AMQPConnection();
-$connection->setHost('localhost');
-$connection->setLogin('guest');
-$connection->setPassword('guest');
-$connection->connect();
+class Fibonacci
+{
+    private $client;
 
-$channel = new \AMQPChannel($connection);
-$channel->setPrefetchCount(1);
+    public function __construct()
+    {
+        $connection = new \AMQPConnection();
+        $connection->setHost('queue.dev');
+        $connection->setLogin('guest');
+        $connection->setPassword('guest');
+        $connection->connect();
 
-$exchange = new \AMQPExchange($channel);
+        $channel = new \AMQPChannel($connection);
+        $channel->setPrefetchCount(1);
 
-$client = new RpcClient($exchange);
+        $exchange = new \AMQPExchange($channel);
+
+        $this->client = new RpcClient($exchange);
+    }
+
+    public function fib($n)
+    {
+        $queueName = 'rpc_queue';
+
+        return $this->client->call('fibonacci', $n, $queueName);
+    }
+}
 
 $n = isset($argv[1]) ? $argv[1] : 30;
 
-$now = microtime(true);
-$queueName = 'rpc_queue';
-$response = $client->call('fibonacci', $n, $queueName);
-$elapsed = microtime(true) - $now;
+$fibonacci = new Fibonacci();
+$result = $fibonacci->fib($n);
 
-echo "fibonacci($n) = $response\n";
-echo "rpc roundtrip time: $elapsed secs\n";
+echo "fibonacci($n) = $result\n";
 ```
 
 ## Server
 ```php
 <?php
-// Fibonacci RPC client
+// Fibonacci RPC server
 
 require_once __DIR__ . '/vendor/autoload.php';
 
-use VIPSoft\Amqp\RpcClient;
+use VIPSoft\Amqp\RpcServer;
 
-$connection = new \AMQPConnection();
-$connection->setHost('localhost');
-$connection->setLogin('guest');
-$connection->setPassword('guest');
-$connection->connect();
+class FibonacciServer
+{
+    private $queue;
 
-$channel = new \AMQPChannel($connection);
-$channel->setPrefetchCount(1);
+    private function fib($n)
+    {
+        if ($n == 0)
+            return 0;
+    
+        if ($n == 1)
+            return 1;
+    
+        return $this->fib($n - 1) + $this->fib($n - 2);
+    }
 
-$exchange = new \AMQPExchange($channel);
+    public function __construct()
+    {
+        $connection = new \AMQPConnection();
+        $connection->setHost('queue.dev');
+        $connection->setLogin('guest');
+        $connection->setPassword('guest');
+        $connection->connect();
 
-$client = new RpcClient($exchange);
+        $channel = new \AMQPChannel($connection);
+        $channel->setPrefetchCount(1);
 
-$n = isset($argv[1]) ? $argv[1] : 30;
+        $queueName = 'rpc_queue';
 
-$now = microtime(true);
-$queueName = 'rpc_queue';
-$response = $client->call('fibonacci', $n, $queueName);
-$elapsed = microtime(true) - $now;
+        $this->queue = new \AMQPQueue($channel);
+        $this->queue->setName($queueName);
+        $this->queue->declareQueue();
 
-echo "fibonacci($n) = $response\n";
-echo "rpc roundtrip time: $elapsed secs\n";
+    }
+
+    public function dispatch()
+    {
+        $server = new RpcServer($this->queue);
+        $server->answer(
+            function ($from, $service, $arguments) {
+                switch ($service) {
+                    case 'fibonacci':
+                        return $this->fib($arguments);
+
+                    default:
+                        throw new \Exception('No such service');
+                }
+            }
+        );
+    }
+}
+
+$server = new FibonacciServer();
+$server->dispatch();
 ```
