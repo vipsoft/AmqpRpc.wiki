@@ -1,5 +1,5 @@
 ## Examples
 
 * [[Fibonacci]]
-* [[Masterless Cluster]]
+* [[Distributed Cron]]
 * [[Supervisor Worker]]
