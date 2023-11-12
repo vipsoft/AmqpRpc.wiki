@@ -33,7 +33,9 @@ $result = $fibonacci->fib($n);
 echo "fibonacci($n) = $result\n";
 ```
 
-## Client
+## Show Me the Code
+
+### Client
 In the client, the `fib()` method's underlying implementation is moved to the server.
 
 In the absence of dependency injection (DI), the constructor instantiates the exchange.
@@ -83,7 +85,7 @@ $result = $fibonacci->fib($n);
 echo "fibonacci($n) = $result\n";
 ```
 
-## Server
+### Server
 In the server, we see the concrete implementation of the `fib()` method.
 
 Again, the constructor instantiates the exchange. In contrast, using [ICBaseAmqpBundle](https://github.com/instaclick/ICBaseAmqpBundle) (or similar) for DI, would move the complexity to configuration and simplify the code.
