@@ -1,5 +1,5 @@
 ## Examples
 
 * [[Fibonacci]]
-* [[Distributed Cron]]
+* [[High Availability Cron]]
 * [[Supervisor Worker]]
