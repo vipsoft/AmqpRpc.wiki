@@ -1,6 +1,6 @@
 ## About
 
-Supervisor workers are processes that run under the control of supervisord.
+Supervisor workers are processes that run under the control of supervisord. Its ability to automatically restart workers makes it a practical means of daemonizing the RPC server.
 
 By default, supervisord sends SIGHUP to subprocesses. We can override this in the supervisord configuration using `stopsignal`.
 
