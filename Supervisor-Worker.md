@@ -13,6 +13,8 @@ References:
 
 ## Show Me the Code
 
+### Worker (Server)
+
 In the server, install the desired signal handler(s). 
 ```php
         pcntl_signal(SIGTERM, [$this, 'signalHandler']);
