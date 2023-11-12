@@ -33,7 +33,9 @@ The signal handler may simply `exit` or perform some shutdown tasks. In this exa
 
 The significant changes to the server's main loop include:
 * setting the read timeout (in seconds)
-* calling the signal handlers (note: use `pcntl_signal_dispatch()` inside the loop if php < 7.1)
+* calling the signal handlers
+
+> Note: use `pcntl_signal_dispatch()` inside the loop if older than php < 7.1
 
 ```php
     public function dispatch($callback)
