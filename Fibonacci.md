@@ -31,6 +31,11 @@ echo "fibonacci($n) = $result\n";
 ```
 
 ## Client
+In the client, the `fib()` method's underlying implementation is moved to the server.
+
+In the absence of dependency injection (DI), the constructor instantiates the exchange.
+The choice between named and nameless exchanges, and whether to specify the routing_key
+is application-specific.
 ```php
 <?php
 // Fibonacci RPC client
@@ -76,6 +81,8 @@ echo "fibonacci($n) = $result\n";
 ```
 
 ## Server
+In the server, we see the concrete implementation of the `fib()` method.
+
 ```php
 <?php
 // Fibonacci RPC server
