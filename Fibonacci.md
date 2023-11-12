@@ -83,6 +83,8 @@ echo "fibonacci($n) = $result\n";
 ## Server
 In the server, we see the concrete implementation of the `fib()` method.
 
+Again, the constructor instantiates the exchange. In contrast, using [ICBaseAmqpBundle](https://github.com/instaclick/ICBaseAmqpBundle) (or similar) for DI, would move the complexity to configuration and simplify the code.
+
 ```php
 <?php
 // Fibonacci RPC server
