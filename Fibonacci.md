@@ -2,6 +2,9 @@
 
 Just as I extracted the RpcClient and RpcServer classes from the tutorial code, here's the refactored Fibonacci client/server.
 
+References:
+* RabbitMQ Tutorial - [Remote procedure call (RPC)](https://www.rabbitmq.com/tutorials/tutorial-six-php.html)
+
 ## Non-RPC
 For comparison, here's a traditional non-RPC approach.
 
